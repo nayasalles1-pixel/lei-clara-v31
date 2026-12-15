@@ -4462,7 +4462,12 @@ function renderCalendar(){
 .clara-ic svg{width:24px;height:24px}
 h3 .clara-ic{width:34px;height:34px}
 h3 .clara-ic svg{width:21px;height:21px}
-@media (prefers-reduced-motion:reduce){.clara-ic.clara-acena{animation:none!important}}
+/* 15/12: o aceno dos ícones acrescentados usa a MESMA animação do sistema.
+   Sem esta linha, alguma regra posterior devolvia animation:none. */
+.clara-ic.clara-acena{animation:claraAceno 1.3s ease-in-out 1!important}
+/* 15/12: vale para todo ícone acrescentado, inclusive o do h2 "Clara conta"
+   do "Para saber mais", que não usa a marcação de rótulo. */
+@media (prefers-reduced-motion:reduce){.clara-ic.clara-acena,.clara-label .clara-ic.clara-acena{animation:none!important}}
 body.high-contrast .clara-ic{background:#000;color:#FFD700;border:2px solid #FFD700}
 @media print{.clara-ic{display:none}}
 </style>
@@ -11256,6 +11261,17 @@ window.CalendarioLilasAniversario=function(dt){ fcOpenBirthdayV10(dt instanceof 
    2) nada em frase corrida (o rótulo tem de abrir a linha);
    3) nada onde já exista ícone. */
 (function(){
+  /* 15/12 — aceno igual ao dos ícones do sistema (regra de 05/12): uma vez
+     quando o quadro aparece e de novo quando volta para a tela. */
+  function acenar(m){
+    if(!window.IntersectionObserver) return;
+    var fora = true;
+    new IntersectionObserver(function(es){
+      var v = es.some(function(e){ return e.isIntersecting; });
+      if (v && fora) { m.classList.remove('clara-acena'); void m.getBoundingClientRect(); m.classList.add('clara-acena'); }
+      fora = !v;
+    }, {threshold:.6}).observe(m);
+  }
   var IC = {"acolhe": "<svg class=\"cv-mao\" viewBox=\"0 0 200 200\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"rotate(22 100 110)\"><g fill=\"#4F2775\"><rect x=\"52\" y=\"22\" width=\"22\" height=\"78\" rx=\"11\"/><rect x=\"78\" y=\"10\" width=\"22\" height=\"90\" rx=\"11\"/><rect x=\"104\" y=\"18\" width=\"22\" height=\"82\" rx=\"11\"/><rect x=\"130\" y=\"36\" width=\"20\" height=\"66\" rx=\"10\"/><rect x=\"26\" y=\"78\" width=\"22\" height=\"62\" rx=\"11\" transform=\"rotate(-38 37 109)\"/><path d=\"M50 84 H150 V124 C150 160 128 182 100 182 C72 182 50 160 50 124 Z\"/></g><circle cx=\"100\" cy=\"130\" r=\"39\" fill=\"#fff\"/><g fill=\"#F3E8FF\" stroke=\"#A855F7\" stroke-width=\"2.2\"><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(0 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(30 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(60 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(90 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(120 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(150 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(180 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(210 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(240 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(270 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(300 100 130)\"/><ellipse cx=\"100\" cy=\"110.2\" rx=\"7.2\" ry=\"15.1\" transform=\"rotate(330 100 130)\"/></g><circle cx=\"100\" cy=\"130\" r=\"10.8\" fill=\"#4F2775\"/></g></svg>", "alerta": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 2.8 19.5h18.4z\"/><path d=\"M12 10v4\"/><path d=\"M12 17h.01\"/></svg>", "explica": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" focusable=\"false\"><g fill=\"#F3E8FF\" stroke=\"#9333EA\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"></circle><path d=\"M15.5 15.5 20 20\"></path><g fill=\"#fff\" stroke=\"#A855F7\" stroke-width=\".6\"><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(0 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(45 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(90 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(135 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(180 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(225 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(270 10.5 10.5)\"></ellipse><ellipse cx=\"10.5\" cy=\"8.3\" rx=\"0.9\" ry=\"1.9\" transform=\"rotate(315 10.5 10.5)\"></ellipse></g><circle cx=\"10.5\" cy=\"10.5\" r=\"1.3\" fill=\"#4F2775\" stroke=\"none\"></circle></g></svg>", "resume": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2.8h6V4\"/><path d=\"M8.5 10h7M8.5 13.5h7M8.5 17h4\"/></svg>", "orienta": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15.5 8.5-2 5-5 2 2-5z\"/></svg>", "conta": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5.5c3-1 6-.8 9 1 3-1.8 6-2 9-1V19c-3-1-6-.8-9 1-3-1.8-6-2-9-1z\"/><path d=\"M12 6.5V20\"/></svg>"};
   function por(){
     document.querySelectorAll('.clara-action').forEach(function(a){
@@ -11282,6 +11298,7 @@ window.CalendarioLilasAniversario=function(dt){ fcOpenBirthdayV10(dt instanceof 
       sp.className='clara-ic'; sp.setAttribute('aria-hidden','true');
       sp.innerHTML = IC[v];
       rot.insertBefore(sp, rot.firstChild);
+      acenar(sp);   /* 15/12: o mesmo aceno dos ícones do sistema */
       rot.style.display = (era === 'inline' || era === 'inline-block') ? 'inline-flex' : 'flex';
       rot.style.alignItems = 'center';
       rot.style.gap = '10px';
